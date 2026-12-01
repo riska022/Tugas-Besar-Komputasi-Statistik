@@ -1,0 +1,368 @@
+---
+title: "Tubes_Komstat_Kelompok_8_RC"
+author: "KELOMPOK 8"
+date: "2026-11-17"
+output:
+  word_document: default
+  pdf_document: default
+---
+
+# KLASTERISASI KABUPATEN/KOTA DI PROVINSI LAMPUNG BERDASARKAN TINGKAT PENGANGGURAN TERBUKA DAN INDEKS PEMBANGUNAN MANUSIA MENGGUNAKAN METODE K-MEANS
+
+## Tujuan: Memberikan gambaran mengenai pengelompokan karakteristik kabupaten/kota di provinsi Lampung bedasarkan indikator pengangguran dan pembangunan manusia
+
+## Nama Anggota:
+
+1.  Nabila Nur Azizah (124450048)
+2.  alya ramadhanti (124450091)
+3.  Riska Erlis Dayu Tiara (12450022)
+4.  ⁠Danil Nur Fadillah (124450103)
+5.  Muhammad Daffa Arrafi (124450120)
+
+```{r}
+# Import Data
+
+data_pengangguran <- read.csv("C:/Users/MyBook Hype AMD/Downloads/data_pengangguran.csv") # Path disesuaikan di direktori file laptop/computer masing-masing
+data_ipm_2020 <- read.csv("C:/Users/MyBook Hype AMD/Downloads/ipm_2020.csv") # Path disesuaikan di direktori file laptop/computer masing-masing
+data_ipm_2021 <- read.csv("C:/Users/MyBook Hype AMD/Downloads/ipm_2021.csv") # Path disesuaikan di direktori file laptop/computer masing-masing
+data_ipm_2022 <- read.csv("C:/Users/MyBook Hype AMD/Downloads/ipm_2022.csv") # Path disesuaikan di direktori file laptop/computer masing-masing
+data_ipm_2023 <- read.csv("C:/Users/MyBook Hype AMD/Downloads/ipm_2023.csv") # Path disesuaikan di direktori file laptop/computer masing-masing
+data_ipm_2024 <- read.csv("C:/Users/MyBook Hype AMD/Downloads/ipm_2024.csv") # Path disesuaikan di direktori file laptop/computer masing-masing
+```
+
+```{r}
+data_pengangguran # Menampilkan data persentase pengangguran
+```
+
+```{r}
+data_ipm_2020 # Menampilkan data persentase IPM tahun 2020
+```
+
+```{r}
+data_ipm_2021
+```
+
+```{r}
+data_ipm_2022
+```
+
+```{r}
+data_ipm_2023
+```
+
+```{r}
+data_ipm_2024
+```
+
+```{r}
+data_pengangguran_baru <- subset(data_pengangguran, select = -c(1,2,3,4,5,8,9)) # Menghapus kolom yang tidak diperlukan
+
+data_pengangguran_baru <- data_pengangguran_baru[-c(16,17), ] # Menghapus baris yang tidak diperlukan
+
+colnames(data_pengangguran_baru)[colnames(data_pengangguran_baru) == "X2020"] <- "Pengangguran_2020_(%)" # Mengubah nama kolom
+colnames(data_pengangguran_baru)[colnames(data_pengangguran_baru) == "X2021"] <- "Pengangguran_2021_(%)"
+colnames(data_pengangguran_baru)[colnames(data_pengangguran_baru) == "X2022"] <- "Pengangguran_2022_(%)"
+colnames(data_pengangguran_baru)[colnames(data_pengangguran_baru) == "X2023"] <- "Pengangguran_2023_(%)"
+colnames(data_pengangguran_baru)[colnames(data_pengangguran_baru) == "X2024"] <- "Pengangguran_2024_(%)"
+
+data_pengangguran_baru
+```
+
+```{r}
+data_ipm_gabungan <- cbind(data_ipm_2020, data_ipm_2021, data_ipm_2022,data_ipm_2023,data_ipm_2024) # Menggabungkan beberapa dataset terpisah
+
+data_ipm_gabungan <- subset(data_ipm_gabungan, select = -c(3,5,7,9,11)) # Menghapus kolom yang tidak diperlukan
+
+data_ipm_gabungan <- data_ipm_gabungan[-c(1,2,18), ] # Menghapus baris yang tidak diperlukan
+
+rownames(data_ipm_gabungan) <- 1:nrow(data_ipm_gabungan)
+
+colnames(data_ipm_gabungan)[colnames(data_ipm_gabungan) == "X"] <- "IPM_2020" # Mengubah nama kolom
+colnames(data_ipm_gabungan)[colnames(data_ipm_gabungan) == "X.1"] <- "IPM_2021"
+colnames(data_ipm_gabungan)[colnames(data_ipm_gabungan) == "X.2"] <- "IPM_2022"
+colnames(data_ipm_gabungan)[colnames(data_ipm_gabungan) == "X.3"] <- "IPM_2023"
+colnames(data_ipm_gabungan)[colnames(data_ipm_gabungan) == "X.4"] <- "IPM_2024"
+
+data_ipm_gabungan$`IPM_2020` <- as.numeric(data_ipm_gabungan$`IPM_2020`)
+data_ipm_gabungan$`IPM_2021` <- as.numeric(data_ipm_gabungan$`IPM_2021`)
+data_ipm_gabungan$`IPM_2022` <- as.numeric(data_ipm_gabungan$`IPM_2022`)
+data_ipm_gabungan$`IPM_2023` <- as.numeric(data_ipm_gabungan$`IPM_2023`)
+data_ipm_gabungan$`IPM_2024` <- as.numeric(data_ipm_gabungan$`IPM_2024`)
+
+data_ipm_gabungan
+```
+
+```{r}
+data_pengangguran_baru
+```
+
+```{r}
+data_ipm_gabungan
+```
+
+```{r}
+data_bersih <- cbind(data_pengangguran_baru,data_ipm_gabungan) # Menggabungkan 2 data besar
+
+data_bersih <- subset(data_bersih, select = -c(8)) # Menghapus kolom yang tidak diperlukan
+
+data_bersih <- data_bersih[, c(1,2,3,8,4,9,5,10,6,11,7,12)]
+
+data_bersih
+```
+
+```{r}
+write.csv(data_pengangguran_baru, "C:/Users/MyBook Hype AMD/Downloads/data_pengangguran_bersih.csv",row.names = FALSE)
+write.csv(data_ipm_gabungan, "C:/Users/MyBook Hype AMD/Downloads/data_ipm_bersih.csv",row.names = FALSE)
+write.csv(data_bersih, "C:/Users/MyBook Hype AMD/Downloads/data_tubes_bersih.csv",row.names = FALSE)
+```
+
+## **preprocessing dan normalisasi**
+
+```{r}
+data <- read.csv("data_tubes_bersih.csv")
+data
+```
+
+```{r}
+if(FALSE){
+  "Data harus dinormalisasi agar memiliki rentang yang sama supaya tidak ada nilai yang mendominasi"
+}
+
+# Normalisasi
+data_norm <- data
+
+# Menggunakan Rumus Min-Max
+for (i in 3:12) {
+  nilai_min <- min(data[, i])
+  nilai_max <- max(data[, i])
+  data_norm[, i] <- (data[, i] - nilai_min) / (nilai_max - nilai_min)
+}
+
+# Memastikan setiap kolom numerik memiliki rentang nilai [0,1]
+print(sapply(data_norm[, 3:12], range))
+```
+
+## **metode Elbow, inisialisasi centroid, perhitungan jarak, dan pembaruan centroid**
+
+```{r}
+x <- data_norm[, 3:12]
+
+# LANGKAH 1: inisialisasi jumlah klaster (K = 1 sampai 15)
+k_awal <- 1
+k_akhir <- 12
+sse <- numeric(k_akhir)
+
+# LANGKAH 2: klastering K-Means, lalu hitung SSE untuk tiap K
+set.seed(123)
+for (k in k_awal:k_akhir) {
+  hasil <- kmeans(x, centers = k, nstart = 25)
+  sse[k] <- hasil$tot.withinss 
+}
+
+# LANGKAH 3: presentasi grafik hasil SSE
+plot(k_awal:k_akhir, sse, type = "b", pch = 19,
+     xlab = "Jumlah Klaster (K)",
+     ylab = "SSE",
+     main = "Metode Elbow",
+     xlim = c(0,12))
+axis(side = 1, at = seq(0, 12, by = 1))
+
+# LANGKAH 4: tetapkan K di titik siku (dibaca dari grafik dan tabel)
+if(FALSE){
+  "K = 3 terbaik karena pada nilai tersebut nilai SSE turun drastis sejak nilai K = 1, seterusnya nilai SSE hanya turun sedikit demi sedikit"
+}
+k_terbaik <- 3
+```
+
+```{r}
+if(FALSE){
+  "Titik dipilih karena memiliki nilai SSE terendah dari kombinasi lain"
+}
+baris_acak <- c(1,6,14)
+centroid <- as.matrix(x[baris_acak, ])
+
+# Baris ynag diambil
+print("Baris yang diambil:")
+baris_acak
+
+# Tampilkan data yang menjadi centroid
+print(data_norm[baris_acak,])
+```
+
+```{r}
+# Siapkan wadah jarak dan nomor iterasi
+jarak <- matrix(0, nrow = nrow(x), ncol = k_terbaik)
+iterasi <- 0
+
+# Ulangi sampai centroid tidak berubah (konvergen)
+repeat {
+  iterasi <- iterasi + 1
+
+  # Langkah 1: hitung jarak Euclidean setiap data ke setiap centroid
+  for (i in 1:nrow(x)) {
+    for (j in 1:k_terbaik) {
+      selisih <- as.numeric(x[i, ]) - centroid[j, ]
+      jarak[i, j] <- sqrt(sum(selisih^2))
+    }
+  }
+
+  # Langkah 2: kelompokkan data ke centroid terdekat
+  cluster <- apply(jarak, 1, which.min)
+
+  # Langkah 3: hitung centroid baru (rata-rata anggota tiap cluster)
+  centroid_baru <- matrix(0, nrow = k_terbaik, ncol = ncol(x))
+  for (j in 1:k_terbaik) {
+    centroid_baru[j, ] <- colMeans(x[cluster == j, ])
+  }
+
+  # Tampilkan pergeseran centroid pada iterasi ini
+  geser <- sqrt(rowSums((centroid_baru - centroid)^2))
+  cat("Iterasi", iterasi, "- pergeseran centroid:", round(geser, 6), "\n")
+
+  # Cek konvergen: jika semua centroid tidak bergeser, berhenti
+  if (all(geser < 1e-16)) {
+    break
+  }
+
+  # Jika belum konvergen, centroid baru dipakai untuk iterasi berikutnya
+  centroid <- centroid_baru
+}
+```
+
+```{r}
+# Hasil akhir
+cat("Konvergen pada iterasi ke-", iterasi, "\n")
+colnames(centroid_baru) <- colnames(x)
+rownames(centroid_baru) <- c("C1", "C2", "C3")
+print(round(centroid_baru, 4))
+
+# Tabel hasil clustering
+hasil <- data.frame(Kabupaten_Kota = data$nama_kabupaten_kota, Cluster = cluster)
+print(hasil)
+
+```
+
+```{r}
+print(table(cluster))
+
+# SSE akhir
+sse <- 0
+for (j in 1:k_terbaik) {
+  anggota <- as.matrix(x[cluster == j, ])
+  selisih <- sweep(anggota, 2, centroid_baru[j, ])
+  sse <- sse + sum(selisih^2)
+}
+cat("SSE akhir:", round(sse, 4), "\n")
+```
+
+## Karakteristik cluster (memakai data ASLI, bukan data ternormalisasi)
+
+```{r}
+if(FALSE){
+  "Clustering dilakukan pada data ternormalisasi, tetapi karakteristik dibaca dari data asli"
+}
+
+# Ambil data asli (kolom 3 sampai 12) dan tentukan kolom pengangguran dan IPM
+data_asli <- as.matrix(data[, 3:12])
+kolom_peng <- seq(1, 10, 2)   # Pengangguran 2020 sampai 2024
+kolom_ipm <- seq(2, 10, 2)    # IPM 2020 sampai 2024
+
+# Hitung rata-rata data asli untuk setiap cluster
+rata_cluster <- matrix(0, nrow = k_terbaik, ncol = ncol(data_asli))
+colnames(rata_cluster) <- colnames(data_asli)
+rownames(rata_cluster) <- paste0("Cluster ", 1:k_terbaik)
+for (j in 1:k_terbaik) {
+  rata_cluster[j, ] <- colMeans(data_asli[cluster == j, , drop = FALSE])
+}
+print(round(rata_cluster, 2))
+```
+
+```{r}
+# Rata-rata pengangguran dan IPM selama 5 tahun untuk setiap cluster
+ringkasan <- data.frame(
+  Cluster = 1:k_terbaik,
+  Jumlah = as.numeric(table(cluster)),
+  Rata_Pengangguran = round(rowMeans(rata_cluster[, kolom_peng]), 2),
+  Rata_IPM = round(rowMeans(rata_cluster[, kolom_ipm]), 2)
+)
+
+# Perubahan dari tahun 2020 ke tahun 2024
+ringkasan$Delta_Pengangguran <- round(rata_cluster[, 9] - rata_cluster[, 1], 2)
+ringkasan$Delta_IPM <- round(rata_cluster[, 10] - rata_cluster[, 2], 2)
+print(ringkasan)
+
+# Pembanding: rata-rata seluruh daerah
+cat("Rata-rata seluruh daerah - Pengangguran:",
+    round(mean(data_asli[, kolom_peng]), 2),
+    "- IPM:", round(mean(data_asli[, kolom_ipm]), 2), "\n")
+```
+
+```{r}
+# Rata-rata 5 tahun setiap daerah, diurutkan per cluster
+peng_5thn <- rowMeans(data_asli[, kolom_peng])
+ipm_5thn <- rowMeans(data_asli[, kolom_ipm])
+tabel_daerah <- data.frame(
+  Cluster = cluster,
+  Kabupaten_Kota = data$nama_kabupaten_kota,
+  Pengangguran = round(peng_5thn, 2),
+  IPM = round(ipm_5thn, 2)
+)
+print(tabel_daerah[order(tabel_daerah$Cluster), ])
+```
+
+```{r}
+if(FALSE){
+  "Cluster 1: pengangguran rendah, IPM sedang (rata-rata pengangguran sekitar 3,30 dan IPM sekitar 70,20).
+   Cluster 2: pengangguran sedang-tinggi, IPM sedang (sekitar 5,11 dan 70,75). Perbedaan dengan Cluster 1 terutama pada pengangguran.
+   Cluster 3: IPM sangat tinggi (sekitar 79,47) dengan pengangguran rata-rata tertinggi (sekitar 6,25), beranggotakan dua kota."
+}
+```
+
+## Visualisasi hasil cluster
+
+```{r}
+# Diagram sebar: rata-rata IPM (sumbu x) terhadap rata-rata pengangguran (sumbu y)
+warna <- c("blue", "darkorange", "red")
+
+plot(ipm_5thn, peng_5thn,
+     col = warna[cluster], pch = 19, cex = 1.5,
+     xlab = "Rata-rata IPM 2020-2024",
+     ylab = "Rata-rata Pengangguran 2020-2024 (%)",
+     main = "Hasil Clustering K-Means (K = 3)")
+
+# Tambahkan nama daerah di dekat setiap titik
+text(ipm_5thn, peng_5thn, labels = data$nama_kabupaten_kota,
+     pos = 3, cex = 0.55)
+
+# Tambahkan posisi centroid (rata-rata cluster pada data asli)
+points(rowMeans(rata_cluster[, kolom_ipm]), rowMeans(rata_cluster[, kolom_peng]),
+       pch = 4, cex = 2.5, lwd = 3, col = "black")
+
+legend("topleft", legend = c(paste("Cluster", 1:k_terbaik), "Centroid"),
+       col = c(warna, "black"), pch = c(19, 19, 19, 4), bty = "n")
+```
+
+## Validasi dengan SSE dan Silhouette
+
+```{r}
+# Bandingkan dengan fungsi kmeans bawaan R (harus sama dengan hasil manual)
+set.seed(123)
+cek <- kmeans(x, centers = 3, nstart = 25)
+cat("SSE kmeans bawaan R:", round(cek$tot.withinss, 4), "\n")
+cat("SSE hasil manual   :", round(sse, 4), "\n")
+print(sort(cek$size, decreasing = TRUE))
+```
+
+```{r}
+# Silhouette: ukuran seberapa jelas pemisahan antar cluster (rentang -1 sampai 1)
+library(cluster)
+sil <- silhouette(cluster, dist(x))
+cat("Rata-rata silhouette:", round(mean(sil[, "sil_width"]), 4), "\n")
+plot(sil, col = warna, main = "Silhouette Plot")
+```
+
+```{r}
+if(FALSE){
+  "Silhouette bernilai positif (sekitar 0,35), artinya mayoritas daerah berada pada cluster yang sesuai, namun pemisahannya sedang (belum sangat jelas)."
+}
+```
