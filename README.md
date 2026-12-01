@@ -15,7 +15,7 @@ Repositori ini berisi kode sumber (R Markdown), dataset, dan dokumentasi analisi
 
 | Nama | NIM |
 | :--- | :--- |
-| Riska Erlis Dayu Tiara | `12450022` |
+| Riska Erlis Dayu Tiara | `124450022` |
 | Nabila Nur Azizah | `124450048` |
 | Alya Ramadhanti | `124450091` |
 | Danil Nur Fadillah | `124450103` |
